@@ -1,0 +1,14 @@
+{
+  "name": "virt-screen-dimmer-rs",
+  "id": "com.example.virtscreendimmerrs",
+  "version": "1.0.0",
+  "build": 1,
+  "rust": ".",
+  "root": "App",
+  "capabilities": {
+    "application": true,
+    "windows": {
+      "overlay": true
+    }
+  }
+}
