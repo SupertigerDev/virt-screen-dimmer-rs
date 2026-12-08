@@ -17,8 +17,9 @@ pub fn App() -> impl IntoElement {
     second_attributes.transparent = Some(true);
     second_attributes.backdrop = Some(nsh_core::desktop::Backdrop::None);
     second_attributes.shadow = Some(false);
-    second_attributes.level = Some(nsh_core::desktop::WindowLevel::Floating);
+    second_attributes.level = Some(nsh_core::desktop::WindowLevel::AboveDock);
     second_attributes.pointer_events = Some(nsh_core::desktop::WindowPointerEvents::None);
+    second_attributes.taskbar = Some(false);
 
     let display = displays().into_iter().find(|d| d.primary).unwrap();
     let width = display.bounds.size.width.0;
@@ -104,6 +105,17 @@ pub fn App() -> impl IntoElement {
             .opacity(move || opacity.get())
     };
 
+    let overlay = app_window()
+        .id("overlay")
+        .title("Virt Screen Dimmer Overlay")
+        .default_size(size(px(width), px(height)))
+        .attributes(second_attributes)
+        .on_open_change(|_| nsh_core::element::desktop::quit())
+        .content(second_content);
+
+    #[cfg(windows)]
+    let overlay = overlay.default_mode(nsh_core::desktop::WindowMode::FullScreen);
+
     view().children([
         app_window()
             .id("controls")
@@ -111,12 +123,6 @@ pub fn App() -> impl IntoElement {
             .default_size(size(px(480.0), px(640.0)))
             .on_open_change(|_| nsh_core::element::desktop::quit())
             .content(main_content),
-        app_window()
-            .id("overlay")
-            .title("Virt Screen Dimmer Overlay")
-            .default_size(size(px(width), px(height)))
-            .attributes(second_attributes)
-            .on_open_change(|_| nsh_core::element::desktop::quit())
-            .content(second_content),
+        overlay,
     ])
 }
